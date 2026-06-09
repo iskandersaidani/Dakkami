@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dakkami — Logements Étudiants Tunisie</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0D1117;
+  --ink2: #1A2332;
+  --sand: #C8A96E;
+  --sand-light: #E8D5A3;
+  --sand-pale: #F7F0E0;
+  --terr: #B85C38;
+  --terr-l: #D4724A;
+  --olive: #4A6741;
+  --olive-l: #5E8254;
+  --sky: #2563EB;
+  --mint: #10B981;
+  --rose: #E11D48;
+  --amber: #F59E0B;
+  --white: #FEFCF7;
+  --muted: #6B7280;
+  --border: rgba(200,169,110,0.25);
+  --glass: rgba(13,17,23,0.75);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--ink);color:var(--white);overflow-x:hidden;cursor:none}
+
+/* Custom cursor */
+.cursor{position:fixed;pointer-events:none;z-index:9999;mix-blend-mode:difference}
+.cursor-dot{width:8px;height:8px;background:var(--sand);border-radius:50%;transform:translate(-50%,-50%)}
+.cursor-ring{width:36px;height:36px;border:1.5px solid var(--sand);border-radius:50%;transform:translate(-50%,-50%);transition:all .15s ease;opacity:.6}
+
+/* Noise overlay */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:1;opacity:.4}
+
+/* SIDEBAR NAV */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;background:var(--ink2);border-right:1px solid var(--border);z-index:100;display:flex;flex-direction:column;padding:0;transition:transform .3s ease}
+.sidebar-logo{padding:2rem 1.8rem 1.5rem;border-bottom:1px solid var(--border)}
+.logo-mark{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:800;color:var(--sand);letter-spacing:-1px}
+.logo-mark span{color:var(--terr)}
+.logo-sub{font-size:.7rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-top:.2rem}
+.user-pill{display:flex;align-items:center;gap:.75rem;padding:1rem 1.8rem;border-bottom:1px solid var(--border);background:rgba(200,169,110,.05)}
+.user-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--terr),var(--sand));display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-weight:600;font-size:.88rem;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:.72rem;color:var(--sand);text-transform:uppercase;letter-spacing:.08em}
+.nav-section{padding:.8rem 1rem .4rem 1.8rem;font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem .7rem 1.8rem;cursor:pointer;transition:all .2s;border-left:3px solid transparent;color:var(--muted);font-size:.88rem;font-weight:500;position:relative}
+.nav-item:hover{color:var(--white);background:rgba(200,169,110,.07);border-left-color:var(--sand)}
+.nav-item.active{color:var(--sand);background:rgba(200,169,110,.1);border-left-color:var(--sand)}
+.nav-icon{font-size:1.1rem;width:22px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--terr);color:#fff;font-size:.65rem;font-weight:700;padding:.15rem .5rem;border-radius:1rem}
+.sidebar-footer{margin-top:auto;padding:1.2rem 1.8rem;border-top:1px solid var(--border)}
+.role-switcher{display:flex;background:rgba(255,255,255,.05);border-radius:.6rem;overflow:hidden;border:1px solid var(--border)}
+.role-btn{flex:1;padding:.5rem;text-align:center;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;color:var(--muted)}
+.role-btn.active{background:var(--sand);color:var(--ink);font-weight:700}
+
+/* MAIN CONTENT */
+.main{margin-left:260px;min-height:100vh;position:relative;z-index:2}
+.page{display:none;min-height:100vh;padding:2rem 2.5rem}
+.page.active{display:block;animation:pageIn .4s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* PAGE HEADERS */
+.page-head{margin-bottom:2rem}
+.page-tag{font-size:.7rem;color:var(--sand);text-transform:uppercase;letter-spacing:.15em;font-weight:600;margin-bottom:.4rem}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:2.6rem;font-weight:700;color:var(--white);line-height:1.1}
+.page-title em{color:var(--sand);font-style:normal}
+.page-sub{color:var(--muted);margin-top:.5rem;font-size:.92rem}
+
+/* CARDS */
+.card{background:var(--ink2);border:1px solid var(--border);border-radius:1.2rem;padding:1.5rem;transition:all .25s}
+.card:hover{border-color:rgba(200,169,110,.5);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.card-sm{padding:1rem 1.2rem}
+
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2rem}
+.stat-card{background:var(--ink2);border:1px solid var(--border);border-radius:1rem;padding:1.3rem 1.5rem;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:-30px;right:-30px;width:80px;height:80px;border-radius:50%;opacity:.08}
+.stat-card.s1::before{background:var(--sand)}
+.stat-card.s2::before{background:var(--terr)}
+.stat-card.s3::before{background:var(--olive)}
+.stat-card.s4::before{background:var(--sky)}
+.stat-icon{font-size:1.5rem;margin-bottom:.6rem}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--white);line-height:1}
+.stat-label{font-size:.78rem;color:var(--muted);margin-top:.25rem}
+.stat-trend{font-size:.72rem;font-weight:600;margin-top:.5rem}
+.trend-up{color:var(--mint)}
+.trend-dn{color:var(--rose)}
+
+/* GRIDS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+
+/* LISTING CARDS */
+.listing-card{background:var(--ink2);border:1px solid var(--border);border-radius:1.2rem;overflow:hidden;cursor:pointer;transition:all .25s}
+.listing-card:hover{transform:translateY(-3px);border-color:var(--sand);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.lc-img{height:160px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;background:linear-gradient(135deg,#1e2a1e,#2a1e14)}
+.lc-badges{position:absolute;top:.8rem;left:.8rem;display:flex;gap:.4rem}
+.badge{padding:.25rem .7rem;border-radius:1rem;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.badge-fam{background:var(--terr);color:#fff}
+.badge-solo{background:var(--olive);color:#fff}
+.badge-coloc{background:var(--sky);color:#fff}
+.badge-res{background:var(--amber);color:var(--ink)}
+.badge-new{background:var(--sand);color:var(--ink)}
+.lc-fav{position:absolute;top:.8rem;right:.8rem;width:32px;height:32px;border-radius:50%;background:rgba(13,17,23,.7);display:flex;align-items:center;justify-content:center;font-size:.9rem;cursor:pointer;transition:transform .15s;backdrop-filter:blur(4px)}
+.lc-fav:hover{transform:scale(1.2)}
+.lc-body{padding:1.1rem 1.3rem}
+.lc-price{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:var(--sand)}
+.lc-price span{font-family:'Outfit',sans-serif;font-size:.75rem;color:var(--muted);font-weight:400}
+.lc-title{font-weight:600;font-size:.92rem;color:var(--white);margin:.3rem 0 .2rem}
+.lc-loc{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:.3rem}
+.lc-feats{display:flex;gap:.7rem;margin:.7rem 0;flex-wrap:wrap}
+.feat-tag{font-size:.72rem;background:rgba(255,255,255,.05);border:1px solid var(--border);padding:.2rem .6rem;border-radius:.5rem;color:var(--muted)}
+.lc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+.rating{font-size:.8rem;font-weight:600;color:var(--amber);display:flex;align-items:center;gap:.3rem}
+.btn-reserve{background:var(--terr);color:#fff;border:none;padding:.4rem 1rem;border-radius:.6rem;font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-reserve:hover{background:var(--terr-l);transform:translateY(-1px)}
+
+/* SEARCH BAR */
+.search-bar{display:flex;background:var(--ink2);border:1px solid var(--border);border-radius:1rem;overflow:hidden;margin-bottom:1.5rem}
+.sf{flex:1;padding:.9rem 1.2rem;border-right:1px solid var(--border)}
+.sf:last-child{border-right:none}
+.sf label{display:block;font-size:.65rem;color:var(--sand);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:.3rem}
+.sf select,.sf input{background:transparent;border:none;outline:none;font-family:'Outfit',sans-serif;font-size:.88rem;color:var(--white);width:100%}
+.sf select option{background:var(--ink2)}
+.search-go{background:var(--sand);border:none;padding:0 1.8rem;font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:700;color:var(--ink);cursor:pointer;transition:background .2s;display:flex;align-items:center;gap:.5rem}
+.search-go:hover{background:var(--sand-light)}
+
+/* FILTER TABS */
+.ftabs{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.ftab{padding:.4rem 1rem;border-radius:.6rem;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:500;cursor:pointer;transition:all .2s}
+.ftab:hover{border-color:var(--sand);color:var(--sand)}
+.ftab.on{background:var(--sand);border-color:var(--sand);color:var(--ink);font-weight:700}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:.78rem;font-weight:600;color:var(--sand-light);margin-bottom:.4rem}
+.fg input,.fg select,.fg textarea{width:100%;background:rgba(255,255,255,.04);border:1.5px solid var(--border);border-radius:.7rem;padding:.75rem 1rem;font-family:'Outfit',sans-serif;font-size:.9rem;color:var(--white);outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--sand)}
+.fg select option{background:var(--ink2)}
+.fg textarea{resize:vertical;min-height:100px}
+.btn-main{background:var(--terr);color:#fff;border:none;padding:.85rem 2rem;border-radius:.8rem;font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px rgba(184,92,56,.3)}
+.btn-main:hover{background:var(--terr-l);transform:translateY(-2px);box-shadow:0 8px 28px rgba(184,92,56,.4)}
+.btn-sand{background:var(--sand);color:var(--ink);border:none;padding:.75rem 1.8rem;border-radius:.8rem;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-sand:hover{background:var(--sand-light)}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border);padding:.75rem 1.8rem;border-radius:.8rem;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:var(--sand);color:var(--sand)}
+
+/* STEPS */
+.steps-flow{display:flex;gap:0;position:relative;margin:1.5rem 0}
+.steps-flow::before{content:'';position:absolute;top:24px;left:24px;right:24px;height:1px;background:var(--border);z-index:0}
+.step-item{flex:1;text-align:center;position:relative;z-index:1}
+.step-num{width:48px;height:48px;border-radius:50%;border:2px solid var(--sand);background:var(--ink2);display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:var(--sand)}
+.step-label{font-size:.78rem;font-weight:600;color:var(--white);margin-bottom:.3rem}
+.step-desc{font-size:.7rem;color:var(--muted);line-height:1.5;padding:0 .5rem}
+
+/* PAYMENT METHODS */
+.pay-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.8rem;margin-bottom:1.5rem}
+.pay-card{background:var(--ink2);border:2px solid var(--border);border-radius:.8rem;padding:1rem;text-align:center;cursor:pointer;transition:all .2s}
+.pay-card:hover,.pay-card.sel{border-color:var(--sand);background:rgba(200,169,110,.08)}
+.pay-icon{font-size:1.6rem;margin-bottom:.4rem}
+.pay-label{font-size:.72rem;font-weight:600;color:var(--muted)}
+.pay-card.sel .pay-label{color:var(--sand)}
+
+/* CONTRACT */
+.contract-preview{background:var(--white);color:var(--ink);border-radius:1rem;padding:2.5rem;font-size:.85rem;line-height:1.8;position:relative}
+.contract-header{text-align:center;margin-bottom:2rem;border-bottom:2px solid var(--ink);padding-bottom:1rem}
+.contract-header h3{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--ink)}
+.contract-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:5rem;font-weight:900;color:rgba(0,0,0,.04);font-family:'Cormorant Garamond',serif;pointer-events:none}
+.sig-area{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid #ddd}
+.sig-box{text-align:center}
+.sig-line{border-top:1px solid var(--ink);margin-top:2.5rem;padding-top:.3rem;font-size:.75rem;color:#666}
+
+/* AI FEATURES */
+.ai-chip{display:inline-flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,rgba(37,99,235,.2),rgba(139,92,246,.2));border:1px solid rgba(37,99,235,.4);padding:.3rem .8rem;border-radius:1rem;font-size:.72rem;font-weight:700;color:#93C5FD;text-transform:uppercase;letter-spacing:.08em}
+.ai-card{background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(139,92,246,.05));border:1px solid rgba(37,99,235,.25);border-radius:1rem;padding:1.3rem}
+
+/* CHATBOT */
+.chat-box{background:var(--ink2);border:1px solid var(--border);border-radius:1.2rem;overflow:hidden;height:420px;display:flex;flex-direction:column}
+.chat-head{padding:1rem 1.3rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.7rem}
+.chat-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--olive));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.chat-msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.7rem}
+.msg{max-width:80%;padding:.7rem 1rem;border-radius:.8rem;font-size:.82rem;line-height:1.6;animation:msgIn .3s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg-bot{background:rgba(255,255,255,.06);border:1px solid var(--border);align-self:flex-start;border-radius:.2rem .8rem .8rem .8rem}
+.msg-user{background:var(--terr);align-self:flex-end;border-radius:.8rem .2rem .8rem .8rem}
+.chat-inp{display:flex;padding:.7rem;border-top:1px solid var(--border);gap:.5rem}
+.chat-inp input{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:.6rem;padding:.6rem .9rem;color:var(--white);font-family:'Outfit',sans-serif;font-size:.85rem;outline:none}
+.chat-inp input:focus{border-color:var(--sand)}
+.chat-send{background:var(--sand);border:none;width:36px;height:36px;border-radius:.6rem;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background .2s;flex-shrink:0}
+.chat-send:hover{background:var(--sand-light)}
+
+/* MAP PLACEHOLDER */
+.map-ph{background:linear-gradient(135deg,#0f1f0f,#1a2010);border:1px solid var(--border);border-radius:1rem;height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.map-dot{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--terr);box-shadow:0 0 0 4px rgba(184,92,56,.3)}
+.map-dot::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;border:2px solid var(--terr);animation:ping 1.5s infinite;opacity:.6}
+@keyframes ping{from{transform:translate(-50%,-50%) scale(1);opacity:.6}to{transform:translate(-50%,-50%) scale(2.5);opacity:0}}
+
+/* PROFILE CARD */
+.profile-card{background:linear-gradient(135deg,var(--ink2),rgba(26,35,50,0.8));border:1px solid var(--border);border-radius:1.5rem;padding:2rem;text-align:center}
+.profile-av{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--terr),var(--sand));display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto 1rem;border:3px solid var(--sand)}
+.profile-name{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--white)}
+.profile-role{font-size:.78rem;color:var(--sand);text-transform:uppercase;letter-spacing:.1em;margin-top:.3rem}
+.profile-stats{display:flex;justify-content:center;gap:2rem;margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--border)}
+.ps{text-align:center}
+.ps-val{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:var(--sand)}
+.ps-lbl{font-size:.7rem;color:var(--muted)}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--ink2);border:1px solid var(--sand);border-radius:1rem;padding:1rem 1.5rem;display:flex;align-items:center;gap:.8rem;z-index:999;transform:translateX(200%);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{transform:none}
+.toast-icon{font-size:1.3rem}
+.toast-text{font-size:.88rem;font-weight:500}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{padding:.7rem 1rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--sand);font-weight:600;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+.data-table td{padding:.8rem 1rem;font-size:.85rem;color:var(--muted);border-bottom:1px solid rgba(200,169,110,.08)}
+.data-table tr:hover td{background:rgba(200,169,110,.04);color:var(--white)}
+.status-badge{padding:.2rem .7rem;border-radius:1rem;font-size:.68rem;font-weight:700}
+.s-active{background:rgba(16,185,129,.15);color:var(--mint)}
+.s-pending{background:rgba(245,158,11,.15);color:var(--amber)}
+.s-inactive{background:rgba(255,255,255,.08);color:var(--muted)}
+
+/* PROGRESS */
+.prog-bar{background:rgba(255,255,255,.06);border-radius:1rem;height:6px;overflow:hidden}
+.prog-fill{height:100%;border-radius:1rem;background:linear-gradient(90deg,var(--terr),var(--sand));transition:width 1s ease}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--ink2);border:1px solid var(--border);border-radius:1.5rem;width:90%;max-width:580px;padding:2rem;position:relative;max-height:90vh;overflow-y:auto;animation:modalIn .3s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;top:1.2rem;right:1.2rem;background:rgba(255,255,255,.07);border:1px solid var(--border);width:34px;height:34px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--muted);transition:all .2s}
+.modal-close:hover{background:var(--terr);color:#fff;border-color:var(--terr)}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;color:var(--white);margin-bottom:.3rem}
+.modal-sub{color:var(--muted);font-size:.88rem;margin-bottom:1.5rem}
+
+/* COLOC MATCHER */
+.match-card{background:var(--ink2);border:2px solid var(--border);border-radius:1rem;padding:1.2rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:all .25s}
+.match-card:hover,.match-card.sel{border-color:var(--olive);background:rgba(74,103,65,.08)}
+.match-av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.match-pct{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--mint);margin-left:auto}
+
+/* SECTION DIVIDER */
+.divider{height:1px;background:var(--border);margin:2rem 0}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed var(--border);border-radius:1rem;padding:2rem;text-align:center;cursor:pointer;transition:all .2s}
+.upload-zone:hover{border-color:var(--sand);background:rgba(200,169,110,.04)}
+.upload-zone .up-icon{font-size:2.5rem;margin-bottom:.6rem}
+.upload-zone p{color:var(--muted);font-size:.85rem}
+.upload-zone strong{color:var(--sand)}
+
+/* MISC */
+.pill{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .75rem;border-radius:1rem;font-size:.72rem;font-weight:600}
+.pill-sand{background:rgba(200,169,110,.15);color:var(--sand);border:1px solid rgba(200,169,110,.3)}
+.pill-terr{background:rgba(184,92,56,.15);color:var(--terr-l);border:1px solid rgba(184,92,56,.3)}
+.pill-olive{background:rgba(74,103,65,.15);color:var(--olive-l);border:1px solid rgba(74,103,65,.3)}
+.pill-sky{background:rgba(37,99,235,.15);color:#93C5FD;border:1px solid rgba(37,99,235,.3)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.sh-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--white)}
+.scrollable{overflow-x:auto}
+.gap-1{gap:.5rem}
+
+/* HAMBURGER (mobile) */
+.hamburger{display:none;position:fixed;top:1rem;left:1rem;z-index:200;background:var(--ink2);border:1px solid var(--border);width:42px;height:42px;border-radius:.6rem;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.hamburger span{display:block;width:20px;height:2px;background:var(--sand);transition:all .3s}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none}
+  .main{margin-left:0}
+  .hamburger{display:flex}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .grid-3,.grid-4{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .pay-grid{grid-template-columns:repeat(3,1fr)}
+  .page{padding:1.2rem}
+}
+
+/* ANIMATIONS */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.float{animation:float 3s ease-in-out infinite}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor cursor-dot" id="cursorDot"></div>
+<div class="cursor cursor-ring" id="cursorRing"></div>
+
+<!-- Hamburger -->
+<button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">Dakk<span>ami</span></div>
+    <div class="logo-sub">Logements étudiants · Tunisie</div>
+  </div>
+
+  <div class="user-pill">
+    <div class="user-av">👨‍🎓</div>
+    <div class="user-info">
+      <div class="user-name" id="sidebarUserName">Youssef Ben Ali</div>
+      <div class="user-role" id="sidebarUserRole">Étudiant</div>
+    </div>
+  </div>
+
+  <div class="nav-section">Principal</div>
+  <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">⬡</span> Tableau de bord</div>
+  <div class="nav-item" onclick="showPage('search')"><span class="nav-icon">🔍</span> Chercher logement</div>
+  <div class="nav-item" onclick="showPage('map')"><span class="nav-icon">🗺️</span> Carte interactive</div>
+  <div class="nav-item" onclick="showPage('coloc')"><span class="nav-icon">👥</span> Matching colocation <span class="nav-badge">NEW</span></div>
+
+  <div class="nav-section">Gestion</div>
+  <div class="nav-item" onclick="showPage('reservations')"><span class="nav-icon">📅</span> Réservations</div>
+  <div class="nav-item" onclick="showPage('payment')"><span class="nav-icon">💳</span> Paiements</div>
+  <div class="nav-item" onclick="showPage('contracts')"><span class="nav-icon">📄</span> Contrats</div>
+  <div class="nav-item" onclick="showPage('publish')"><span class="nav-icon">➕</span> Publier logement</div>
+
+  <div class="nav-section">Famille d'accueil</div>
+  <div class="nav-item" onclick="showPage('family')"><span class="nav-icon">🏠</span> Profil d'accueil</div>
+
+  <div class="nav-section">Données & IA</div>
+  <div class="nav-item" onclick="showPage('import')"><span class="nav-icon">📥</span> Import / Export</div>
+  <div class="nav-item" onclick="showPage('ai')"><span class="nav-icon">🤖</span> Intelligence artificielle</div>
+  <div class="nav-item" onclick="showPage('admin')"><span class="nav-icon">⚙️</span> Administration</div>
+
+  <div class="nav-section">Compte</div>
+  <div class="nav-item" onclick="showPage('profile')"><span class="nav-icon">👤</span> Mon profil</div>
+  <div class="nav-item" onclick="showPage('auth')"><span class="nav-icon">🔐</span> Connexion / Inscription</div>
+
+  <div class="sidebar-footer">
+    <div style="font-size:.72rem;color:var(--muted);margin-bottom:.6rem;text-align:center">Vue active</div>
+    <div class="role-switcher">
+      <div class="role-btn active" onclick="switchRole('student',this)">Étudiant</div>
+      <div class="role-btn" onclick="switchRole('owner',this)">Propriétaire</div>
+      <div class="role-btn" onclick="switchRole('admin',this)">Admin</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════════ PAGES ════════════════ -->
+<main class="main">
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="page active" id="page-dashboard">
+  <div class="page-head">
+    <div class="page-tag">Vue d'ensemble</div>
+    <h1 class="page-title">Bienvenue, <em>Youssef</em> 👋</h1>
+    <p class="page-sub">Voici ton tableau de bord personnalisé — Dimanche 7 Juin 2026</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card s1">
+      <div class="stat-icon">🏠</div>
+      <div class="stat-val">1 247</div>
+      <div class="stat-label">Logements disponibles</div>
+      <div class="stat-trend trend-up">↑ +143 ce mois</div>
+    </div>
+    <div class="stat-card s2">
+      <div class="stat-icon">📅</div>
+      <div class="stat-val">3</div>
+      <div class="stat-label">Demandes en cours</div>
+      <div class="stat-trend trend-up">↑ 1 nouvelle</div>
+    </div>
+    <div class="stat-card s3">
+      <div class="stat-icon">❤️</div>
+      <div class="stat-val">12</div>
+      <div class="stat-label">Favoris enregistrés</div>
+      <div class="stat-trend" style="color:var(--muted)">→ Stable</div>
+    </div>
+    <div class="stat-card s4">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-val">4.9</div>
+      <div class="stat-label">Note moyenne reçue</div>
+      <div class="stat-trend trend-up">↑ Excellent</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <!-- Quick search -->
+    <div class="card">
+      <div class="section-head">
+        <span class="sh-title">Recherche rapide</span>
+        <span class="pill pill-sand">🔍</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.8rem">
+        <div class="fg" style="margin:0"><label>Ville</label>
+          <select><option>Tunis</option><option>Sfax</option><option>Sousse</option><option>Monastir</option><option>Bizerte</option><option>Gabès</option><option>Kairouan</option><option>Gafsa</option></select></div>
+        <div class="fg" style="margin:0"><label>Budget max (DT/mois)</label>
+          <input type="number" placeholder="200 DT max" max="200"></div>
+        <div class="fg" style="margin:0"><label>Type</label>
+          <select><option>Tous types</option><option>Famille d'accueil</option><option>Chez personne âgée</option><option>Studio</option><option>Colocation</option><option>Résidence universitaire</option></select></div>
+        <button class="btn-main" onclick="showPage('search')">Lancer la recherche →</button>
+      </div>
+    </div>
+
+    <!-- Recent activity -->
+    <div class="card">
+      <div class="section-head">
+        <span class="sh-title">Activité récente</span>
+        <span class="pill pill-terr">3 en cours</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.9rem">
+        <div style="display:flex;align-items:center;gap:.9rem;padding-bottom:.9rem;border-bottom:1px solid var(--border)">
+          <div style="font-size:1.5rem">🏠</div>
+          <div style="flex:1">
+            <div style="font-size:.85rem;font-weight:600;color:var(--white)">Maison Sfax — Cité Riadh</div>
+            <div style="font-size:.75rem;color:var(--muted)">Demande envoyée · il y a 2h</div>
+          </div>
+          <span class="status-badge s-pending">En attente</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:.9rem;padding-bottom:.9rem;border-bottom:1px solid var(--border)">
+          <div style="font-size:1.5rem">🏢</div>
+          <div style="flex:1">
+            <div style="font-size:.85rem;font-weight:600;color:var(--white)">Studio Tunis Lafayette</div>
+            <div style="font-size:.75rem;color:var(--muted)">Réservation confirmée · hier</div>
+          </div>
+          <span class="status-badge s-active">Confirmé</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:.9rem">
+          <div style="font-size:1.5rem">👥</div>
+          <div style="flex:1">
+            <div style="font-size:.85rem;font-weight:600;color:var(--white)">Coloc Menzah 9</div>
+            <div style="font-size:.75rem;color:var(--muted)">Match trouvé · 3 colocataires</div>
+          </div>
+          <span class="status-badge s-active">Disponible</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Listings Preview -->
+  <div class="section-head">
+    <span class="sh-title">Logements recommandés pour toi</span>
+    <button class="btn-ghost" onclick="showPage('search')" style="padding:.4rem 1rem;font-size:.8rem">Voir tous →</button>
+  </div>
+  <div class="grid-3" id="dashListings"></div>
+</div>
+
+<!-- ═══ SEARCH ═══ -->
+<div class="page" id="page-search">
+  <div class="page-head">
+    <div class="page-tag">Recherche</div>
+    <h1 class="page-title">Trouver un <em>logement</em></h1>
+    <p class="page-sub">Filtres avancés · 1 247 logements disponibles dans toute la Tunisie</p>
+  </div>
+
+  <div class="search-bar">
+    <div class="sf"><label>Ville</label>
+      <select><option>Toutes villes</option><option>Tunis</option><option>Sfax</option><option>Sousse</option><option>Monastir</option><option>Bizerte</option><option>Gabès</option><option>Kairouan</option></select></div>
+    <div class="sf"><label>Université proche</label>
+      <select><option>Toutes</option><option>ENIT</option><option>Fac. Médecine Tunis</option><option>Fac. Sciences Sfax</option><option>ISET Sousse</option><option>ISGT Gabès</option></select></div>
+    <div class="sf"><label>Type de logement</label>
+      <select><option>Tous types</option><option>Chambre habitant</option><option>Chez personne âgée</option><option>Studio</option><option>Appartement</option><option>Colocation</option><option>Résidence univ.</option><option>Maison entière</option></select></div>
+    <div class="sf"><label>Budget max (DT)</label>
+      <input type="number" placeholder="200" max="200"></div>
+    <div class="sf"><label>Genre accepté</label>
+      <select><option>Tous</option><option>Mixte</option><option>Femmes seulement</option><option>Hommes seulement</option></select></div>
+    <button class="search-go" onclick="renderSearchResults()">🔍 Chercher</button>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+    <div class="ftabs">
+      <button class="ftab on" onclick="ftabClick(this,'all')">Tous</button>
+      <button class="ftab" onclick="ftabClick(this,'family')">👨‍👩‍👧 Famille</button>
+      <button class="ftab" onclick="ftabClick(this,'aged')">👴 Personne âgée</button>
+      <button class="ftab" onclick="ftabClick(this,'solo')">🔑 Solo</button>
+      <button class="ftab" onclick="ftabClick(this,'coloc')">👥 Colocation</button>
+      <button class="ftab" onclick="ftabClick(this,'res')">🏛️ Résidence</button>
+    </div>
+    <div style="display:flex;gap:.5rem">
+      <button class="btn-ghost" style="padding:.35rem .9rem;font-size:.78rem" onclick="showPage('map')">🗺️ Vue carte</button>
+    </div>
+  </div>
+
+  <div class="grid-3" id="searchGrid"></div>
+</div>
+
+<!-- ═══ MAP ═══ -->
+<div class="page" id="page-map">
+  <div class="page-head">
+    <div class="page-tag">Carte interactive</div>
+    <h1 class="page-title">Carte des <em>logements</em></h1>
+    <p class="page-sub">Visualise les logements, distances universités et transports</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="map-ph" id="mapArea">
+        <div class="map-dot" style="top:40%;left:45%"></div>
+        <div class="map-dot" style="top:30%;left:60%;background:var(--olive)"></div>
+        <div class="map-dot" style="top:55%;left:35%;background:var(--sky)"></div>
+        <div class="map-dot" style="top:25%;left:50%"></div>
+        <div class="map-dot" style="top:65%;left:55%;background:var(--sand)"></div>
+        <div style="text-align:center;z-index:1">
+          <div style="font-size:3rem;margin-bottom:.7rem">🗺️</div>
+          <div style="font-weight:600;color:var(--white);font-size:.95rem">Carte interactive Tunisie</div>
+          <div style="font-size:.8rem;color:var(--muted);margin-top:.3rem">Intégration Google Maps / OpenStreetMap</div>
+          <div style="margin-top:1rem;display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+            <span class="pill pill-terr">● Famille d'accueil</span>
+            <span class="pill pill-olive">● Studio / Solo</span>
+            <span class="pill pill-sky">● Colocation</span>
+            <span class="pill pill-sand">● Résidence</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem;margin-top:.8rem">
+        <div class="card card-sm" style="text-align:center">
+          <div style="font-size:1.5rem">🎓</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:.3rem">Universités</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--white)">47</div>
+        </div>
+        <div class="card card-sm" style="text-align:center">
+          <div style="font-size:1.5rem">🚌</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:.3rem">Arrêts transport</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--white)">312</div>
+        </div>
+        <div class="card card-sm" style="text-align:center">
+          <div style="font-size:1.5rem">🏠</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:.3rem">Logements</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--white)">1 247</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card">
+        <div class="sh-title" style="margin-bottom:1rem">Filtres carte</div>
+        <div class="fg"><label>Distance max de l'université</label>
+          <select><option>1 km</option><option>2 km</option><option>5 km</option><option>10 km</option></select></div>
+        <div class="fg"><label>Moyen de transport</label>
+          <select><option>À pied</option><option>Bus</option><option>Métro</option><option>Voiture</option></select></div>
+        <button class="btn-sand" style="width:100%">Appliquer le filtre</button>
+      </div>
+      <div class="card">
+        <div class="sh-title" style="margin-bottom:.8rem">Logements proches</div>
+        <div style="display:flex;flex-direction:column;gap:.7rem" id="nearbyList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COLOC MATCHING ═══ -->
+<div class="page" id="page-coloc">
+  <div class="page-head">
+    <div class="page-tag">Colocation intelligente</div>
+    <h1 class="page-title">Matching <em>colocataires</em></h1>
+    <p class="page-sub">Notre algorithme trouve tes colocataires idéaux selon ta compatibilité</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-head"><span class="sh-title">Ton profil coloc</span><span class="ai-chip">🤖 IA</span></div>
+      <div class="fg"><label>Université</label>
+        <select><option>ENIT - Tunis</option><option>Fac. Médecine</option><option>Fac. Sciences Sfax</option></select></div>
+      <div class="fg"><label>Budget mensuel max (DT)</label>
+        <input type="number" placeholder="200" max="200"></div>
+      <div class="form-grid">
+        <div class="fg"><label>Âge</label><input type="number" placeholder="21"></div>
+        <div class="fg"><label>Genre</label><select><option>Homme</option><option>Femme</option><option>Peu importe</option></select></div>
+      </div>
+      <div class="form-grid">
+        <div class="fg"><label>Horaires d'étude</label><select><option>Matin</option><option>Soir</option><option>Nuit</option><option>Variable</option></select></div>
+        <div class="fg"><label>Fumeur</label><select><option>Non-fumeur</option><option>Fumeur</option><option>Indifférent</option></select></div>
+      </div>
+      <div class="fg"><label>Habitudes de vie</label>
+        <select><option>Calme et studieux</option><option>Social et ouvert</option><option>Fête occasionnelle</option><option>Sports/activités</option></select></div>
+      <button class="btn-main" onclick="runMatching()" style="width:100%">🤖 Lancer le matching IA →</button>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="section-head"><span class="sh-title">Résultats compatibles</span><span class="pill pill-olive" id="matchCount">0 matchs</span></div>
+        <div style="display:flex;flex-direction:column;gap:.8rem" id="matchResults">
+          <div style="text-align:center;padding:2rem;color:var(--muted);font-size:.88rem">Lance le matching pour voir tes compatibilités 🤖</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sh-title" style="margin-bottom:.8rem">Créer un groupe coloc</div>
+        <div class="fg"><label>Nom du groupe</label><input placeholder="Ex: Coloc ENIT 2025-26"></div>
+        <div class="form-grid">
+          <div class="fg"><label>Nb de places</label><input type="number" placeholder="3" min="2" max="8"></div>
+          <div class="fg"><label>Budget commun (DT)</label><input type="number" placeholder="600" max="600"></div>
+        </div>
+        <button class="btn-sand" onclick="showToast('✅','Groupe colocation créé !')">Créer le groupe</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RESERVATIONS ═══ -->
+<div class="page" id="page-reservations">
+  <div class="page-head">
+    <div class="page-tag">Réservations</div>
+    <h1 class="page-title">Mes <em>réservations</em></h1>
+    <p class="page-sub">Suivi complet du processus de réservation en 5 étapes</p>
+  </div>
+
+  <!-- Steps flow -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="sh-title" style="margin-bottom:1.2rem">Processus de réservation</div>
+    <div class="steps-flow">
+      <div class="step-item">
+        <div class="step-num" style="background:var(--terr);border-color:var(--terr);color:#fff">✓</div>
+        <div class="step-label">Demande</div>
+        <div class="step-desc">Envoi de la demande au propriétaire</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num" style="background:var(--terr);border-color:var(--terr);color:#fff">✓</div>
+        <div class="step-label">Validation</div>
+        <div class="step-desc">Propriétaire accepte</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num" style="background:rgba(200,169,110,.2);color:var(--sand)">3</div>
+        <div class="step-label" style="color:var(--sand)">Acompte</div>
+        <div class="step-desc">Paiement sécurisé</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-label">Contrat</div>
+        <div class="step-desc">Signature électronique</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-label">Confirmation</div>
+        <div class="step-desc">Emménagement !</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <span class="sh-title">Historique & Calendrier</span>
+    <div class="ftabs" style="margin:0">
+      <button class="ftab on">En cours</button>
+      <button class="ftab">Confirmées</button>
+      <button class="ftab">Historique</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="scrollable">
+      <table class="data-table">
+        <thead><tr>
+          <th>Logement</th><th>Propriétaire</th><th>Ville</th><th>Date arrivée</th><th>Durée</th><th>Loyer</th><th>Statut</th><th>Action</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>🏠 Maison Cité Riadh</td><td>Mme Fatma B.</td><td>Sfax</td><td>01/09/2026</td><td>9 mois</td><td>180 DT</td><td><span class="status-badge s-pending">En attente</span></td><td><button class="btn-reserve" onclick="showPage('payment')">Payer acompte</button></td></tr>
+          <tr><td>🏢 Studio Lafayette</td><td>M. Karim S.</td><td>Tunis</td><td>15/07/2026</td><td>12 mois</td><td>200 DT</td><td><span class="status-badge s-active">Confirmé</span></td><td><button class="btn-reserve" onclick="showPage('contracts')">Voir contrat</button></td></tr>
+          <tr><td>👥 Coloc Menzah 9</td><td>M. Sami A.</td><td>Tunis</td><td>01/10/2026</td><td>10 mois</td><td>150 DT</td><td><span class="status-badge s-pending">En attente</span></td><td><button class="btn-reserve">Contacter</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAYMENT ═══ -->
+<div class="page" id="page-payment">
+  <div class="page-head">
+    <div class="page-tag">Paiement électronique</div>
+    <h1 class="page-title">Paiement <em>sécurisé</em></h1>
+    <p class="page-sub">Moyens de paiement tunisiens & internationaux</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="card" style="margin-bottom:1.2rem">
+        <div class="sh-title" style="margin-bottom:1rem">Choisir le moyen de paiement</div>
+        <div class="pay-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="pay-card sel" onclick="selPay(this)"><div class="pay-icon">💳</div><div class="pay-label">Carte bancaire</div></div>
+          <div class="pay-card" onclick="selPay(this)"><div class="pay-icon">🟢</div><div class="pay-label">E-Dinar</div></div>
+          <div class="pay-card" onclick="selPay(this)"><div class="pay-icon">📱</div><div class="pay-label">Flouci</div></div>
+          <div class="pay-card" onclick="selPay(this)"><div class="pay-icon">🔵</div><div class="pay-label">D17</div></div>
+          <div class="pay-card" onclick="selPay(this)"><div class="pay-icon">🏦</div><div class="pay-label">Virement</div></div>
+          <div class="pay-card" onclick="selPay(this)"><div class="pay-icon">💵</div><div class="pay-label">Espèces</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sh-title" style="margin-bottom:1rem">Détails du paiement</div>
+        <div class="fg"><label>Logement</label><input value="Studio Lafayette — Tunis" readonly></div>
+        <div class="form-grid">
+          <div class="fg"><label>Type de paiement</label>
+            <select><option>Loyer mensuel</option><option>Acompte (30%)</option><option>Caution</option></select></div>
+          <div class="fg"><label>Montant (DT)</label><input type="number" value="200" max="200"></div>
+        </div>
+        <div class="fg"><label>Numéro de carte</label><input placeholder="XXXX XXXX XXXX XXXX"></div>
+        <div class="form-grid">
+          <div class="fg"><label>Expiration</label><input placeholder="MM/YY"></div>
+          <div class="fg"><label>CVV</label><input placeholder="***" type="password"></div>
+        </div>
+        <button class="btn-main" onclick="processPayment()" style="width:100%">🔒 Payer maintenant — 200 DT</button>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:1.2rem">
+        <div class="sh-title" style="margin-bottom:1rem">Historique transactions</div>
+        <div class="scrollable">
+          <table class="data-table">
+            <thead><tr><th>Date</th><th>Description</th><th>Montant</th><th>Statut</th></tr></thead>
+            <tbody>
+              <tr><td>03/06/26</td><td>Loyer Juin — Studio</td><td style="color:var(--terr-l)">-200 DT</td><td><span class="status-badge s-active">Payé</span></td></tr>
+              <tr><td>01/05/26</td><td>Loyer Mai — Studio</td><td style="color:var(--terr-l)">-200 DT</td><td><span class="status-badge s-active">Payé</span></td></tr>
+              <tr><td>15/04/26</td><td>Caution — Studio</td><td style="color:var(--terr-l)">-200 DT</td><td><span class="status-badge s-active">Payé</span></td></tr>
+              <tr><td>01/04/26</td><td>Acompte réservation</td><td style="color:var(--terr-l)">-60 DT</td><td><span class="status-badge s-active">Payé</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sh-title" style="margin-bottom:1rem">Récapitulatif</div>
+        <div style="display:flex;flex-direction:column;gap:.6rem">
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Loyer mensuel</span><span style="font-weight:600">200 DT</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Charges</span><span style="font-weight:600">Incluses</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Caution</span><span style="font-weight:600">200 DT</span></div>
+          <div class="divider" style="margin:.4rem 0"></div>
+          <div style="display:flex;justify-content:space-between"><span style="font-weight:700;color:var(--white)">Total premier mois</span><span style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:var(--sand)">400 DT</span></div>
+        </div>
+        <button class="btn-ghost" style="width:100%;margin-top:1rem" onclick="downloadReceipt()">📄 Télécharger facture PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CONTRACTS ═══ -->
+<div class="page" id="page-contracts">
+  <div class="page-head">
+    <div class="page-tag">Contrats numériques</div>
+    <h1 class="page-title">Contrat <em>électronique</em></h1>
+    <p class="page-sub">Génération automatique, signature électronique et archivage</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="card" style="margin-bottom:1.2rem">
+        <div class="sh-title" style="margin-bottom:1rem">Paramètres du contrat</div>
+        <div class="fg"><label>Nom propriétaire</label><input value="Mme Fatma Ben Salem"></div>
+        <div class="fg"><label>Nom étudiant</label><input value="Youssef Ben Ali"></div>
+        <div class="fg"><label>Adresse du logement</label><input value="12 Rue Habib Thameur, Sfax"></div>
+        <div class="form-grid">
+          <div class="fg"><label>Date début</label><input type="date" value="2026-09-01"></div>
+          <div class="fg"><label>Durée (mois)</label><input type="number" value="9"></div>
+        </div>
+        <div class="form-grid">
+          <div class="fg"><label>Loyer mensuel (DT)</label><input type="number" value="180" max="200"></div>
+          <div class="fg"><label>Caution (DT)</label><input type="number" value="180"></div>
+        </div>
+        <div class="fg"><label>Clauses particulières</label><textarea placeholder="Wi-Fi inclus, pas d'animaux..."></textarea></div>
+        <div style="display:flex;gap:.7rem">
+          <button class="btn-main" onclick="generateContract()">📄 Générer le contrat</button>
+          <button class="btn-ghost" onclick="showToast('📥','Contrat PDF téléchargé !')">⬇️ PDF</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="contract-preview" id="contractPreview">
+        <div class="contract-watermark">DAKKAMI</div>
+        <div class="contract-header">
+          <h3>CONTRAT DE LOCATION</h3>
+          <p style="font-size:.8rem;margin-top:.3rem">République Tunisienne — Plateforme Dakkami</p>
+        </div>
+        <p><strong>Entre :</strong> Mme Fatma Ben Salem (Propriétaire), résidant au 12 Rue Habib Thameur, Sfax</p>
+        <p style="margin-top:.7rem"><strong>Et :</strong> M. Youssef Ben Ali (Locataire), étudiant en 2ème année Médecine</p>
+        <p style="margin-top:1rem"><strong>Objet :</strong> Location d'une chambre meublée sise au 12 Rue Habib Thameur, Sfax 3000.</p>
+        <p style="margin-top:.7rem"><strong>Durée :</strong> 9 mois, du 1er Septembre 2026 au 31 Mai 2027.</p>
+        <p style="margin-top:.7rem"><strong>Loyer mensuel :</strong> 180 DT (cent quatre-vingts dinars tunisiens), payable le 1er de chaque mois.</p>
+        <p style="margin-top:.7rem"><strong>Caution :</strong> 180 DT remboursable à l'état des lieux de sortie.</p>
+        <p style="margin-top:.7rem"><strong>Charges :</strong> Wi-Fi et eau inclus. Électricité à la charge du locataire.</p>
+        <div class="sig-area">
+          <div class="sig-box"><div style="height:50px;border-bottom:1px dashed #999;margin-bottom:.3rem"></div><div class="sig-line">Signature Propriétaire<br>Mme Fatma Ben Salem</div></div>
+          <div class="sig-box"><div style="height:50px;border-bottom:1px dashed #999;margin-bottom:.3rem"></div><div class="sig-line">Signature Locataire<br>M. Youssef Ben Ali</div></div>
+        </div>
+        <p style="font-size:.7rem;color:#999;text-align:center;margin-top:1rem">Généré le 07/06/2026 via Dakkami.tn · Contrat horodaté et archivé électroniquement</p>
+      </div>
+      <div style="display:flex;gap:.7rem;margin-top:1rem">
+        <button class="btn-sand" onclick="signContract('owner')" style="flex:1">✍️ Signer (Propriétaire)</button>
+        <button class="btn-sand" onclick="signContract('student')" style="flex:1">✍️ Signer (Étudiant)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PUBLISH ═══ -->
+<div class="page" id="page-publish">
+  <div class="page-head">
+    <div class="page-tag">Publier un logement</div>
+    <h1 class="page-title">Ajouter mon <em>annonce</em></h1>
+    <p class="page-sub">Remplis les informations pour publier ton logement gratuitement</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="card" style="margin-bottom:1.2rem">
+        <div class="sh-title" style="margin-bottom:1rem">Informations générales</div>
+        <div class="fg"><label>Titre de l'annonce</label><input placeholder="Ex: Chambre calme chez famille accueillante — Sfax"></div>
+        <div class="fg"><label>Description détaillée</label><textarea rows="4" placeholder="Décrivez votre logement, l'ambiance, les avantages..."></textarea></div>
+        <div class="form-grid">
+          <div class="fg"><label>Type de logement</label>
+            <select><option>Chambre chez l'habitant</option><option>Chambre chez personne âgée</option><option>Studio</option><option>Appartement</option><option>Colocation</option><option>Résidence univ. privée</option><option>Maison entière</option></select></div>
+          <div class="fg"><label>Ville</label>
+            <select><option>Tunis</option><option>Sfax</option><option>Sousse</option><option>Monastir</option><option>Bizerte</option><option>Gabès</option></select></div>
+        </div>
+        <div class="fg"><label>Adresse complète</label><input placeholder="Rue, Quartier, Ville, Code postal"></div>
+        <div class="form-grid">
+          <div class="fg"><label>Loyer mensuel (DT — max 200)</label><input type="number" placeholder="180" max="200"></div>
+          <div class="fg"><label>Caution (DT)</label><input type="number" placeholder="180"></div>
+        </div>
+        <div class="fg"><label>Charges</label>
+          <select><option>Incluses dans le loyer</option><option>Non incluses</option><option>Eau incluse, élec. séparée</option></select></div>
+        <div class="fg"><label>Genre accepté</label>
+          <select><option>Mixte</option><option>Femmes seulement</option><option>Hommes seulement</option></select></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:1.2rem">
+        <div class="sh-title" style="margin-bottom:1rem">Équipements disponibles</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem" id="amenitiesGrid">
+          <!-- JS rendered -->
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1.2rem">
+        <div class="sh-title" style="margin-bottom:1rem">Médias</div>
+        <div class="upload-zone" onclick="showToast('📸','Fonctionnalité upload activée !')">
+          <div class="up-icon">📸</div>
+          <p><strong>Photos du logement</strong><br>Glisser-déposer ou cliquer — illimitées</p>
+        </div>
+        <div style="display:flex;gap:.7rem;margin-top:.7rem">
+          <button class="btn-ghost" style="flex:1;font-size:.8rem" onclick="showToast('🎥','Upload vidéo activé !')">🎥 Vidéo</button>
+          <button class="btn-ghost" style="flex:1;font-size:.8rem" onclick="showToast('360°','Visite virtuelle activée !')">360° Visite</button>
+        </div>
+      </div>
+      <button class="btn-main" onclick="publishListing()" style="width:100%;font-size:1rem">🚀 Publier mon annonce</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FAMILY ═══ -->
+<div class="page" id="page-family">
+  <div class="page-head">
+    <div class="page-tag">Famille d'accueil</div>
+    <h1 class="page-title">Profil <em>d'accueil</em></h1>
+    <p class="page-sub">Accueillez un étudiant — revenus complémentaires et lien humain</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="sh-title" style="margin-bottom:1rem">Présentation de votre famille</div>
+      <div class="fg"><label>Nom de famille / Prénom</label><input placeholder="Famille Ben Salem"></div>
+      <div class="fg"><label>Situation familiale</label>
+        <select><option>Couple avec enfants</option><option>Couple sans enfants</option><option>Personne âgée seule</option><option>Veuf/Veuve</option><option>Famille nombreuse</option></select></div>
+      <div class="form-grid">
+        <div class="fg"><label>Chambres disponibles</label><input type="number" placeholder="2" min="1"></div>
+        <div class="fg"><label>Langues parlées</label><input placeholder="Arabe, Français"></div>
+      </div>
+      <div class="fg"><label>Description de la famille</label>
+        <textarea rows="3" placeholder="Famille accueillante, maison calme avec jardin..."></textarea></div>
+      <div class="sh-title" style="margin-bottom:.8rem;margin-top:1rem">Services proposés</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem" id="servicesGrid"></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:1.2rem">
+        <div class="sh-title" style="margin-bottom:1rem">Avantages pour les personnes âgées</div>
+        <div style="display:flex;flex-direction:column;gap:.8rem">
+          <div style="display:flex;align-items:flex-start;gap:.8rem">
+            <div style="font-size:1.5rem">💰</div>
+            <div><div style="font-weight:600;font-size:.9rem;color:var(--white)">Revenus complémentaires</div><div style="font-size:.8rem;color:var(--muted)">Jusqu'à 180 DT/mois par chambre louée</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:.8rem">
+            <div style="font-size:1.5rem">🤝</div>
+            <div><div style="font-weight:600;font-size:.9rem;color:var(--white)">Compagnie quotidienne</div><div style="font-size:.8rem;color:var(--muted)">Lien social et échanges enrichissants</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:.8rem">
+            <div style="font-size:1.5rem">🌍</div>
+            <div><div style="font-weight:600;font-size:.9rem;color:var(--white)">Échanges culturels</div><div style="font-size:.8rem;color:var(--muted)">Rencontres avec étudiants du monde entier</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:.8rem">
+            <div style="font-size:1.5rem">🛡️</div>
+            <div><div style="font-weight:600;font-size:.9rem;color:var(--white)">Sécurité renforcée</div><div style="font-size:.8rem;color:var(--muted)">Présence rassurante au quotidien</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sh-title" style="margin-bottom:1rem">Témoignage de la communauté</div>
+        <div style="background:rgba(200,169,110,.07);border:1px solid var(--border);border-radius:.8rem;padding:1.2rem">
+          <div style="font-size:1.5rem;color:var(--sand);font-family:'Cormorant Garamond',serif">"</div>
+          <p style="font-size:.85rem;line-height:1.7;color:var(--muted);margin-top:.3rem">Accueillir Amira a changé ma vie. J'ai 72 ans, j'habite seule et sa présence me redonne de l'énergie. Je gagne aussi un peu plus chaque mois — c'est parfait.</p>
+          <div style="display:flex;align-items:center;gap:.7rem;margin-top:.8rem">
+            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--olive),var(--sand));display:flex;align-items:center;justify-content:center;font-size:1rem">👴</div>
+            <div><div style="font-weight:600;font-size:.82rem">Mme Salwa Mansour</div><div style="font-size:.72rem;color:var(--muted)">Sousse · Propriétaire depuis 2024</div></div>
+          </div>
+        </div>
+        <button class="btn-sand" onclick="showToast('✅','Profil famille sauvegardé !')" style="width:100%;margin-top:1rem">💾 Enregistrer mon profil</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ IMPORT/EXPORT ═══ -->
+<div class="page" id="page-import">
+  <div class="page-head">
+    <div class="page-tag">Données</div>
+    <h1 class="page-title">Import <em>&</em> Export</h1>
+    <p class="page-sub">Gérez vos données — CSV, Excel, PDF, Images</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="card" style="margin-bottom:1.2rem">
+        <div class="sh-title" style="margin-bottom:1rem">📥 Importer des données</div>
+        <div style="display:flex;flex-direction:column;gap:.8rem">
+          <div class="upload-zone" onclick="showToast('📊','Import CSV en cours...')">
+            <div class="up-icon">📊</div>
+            <p><strong>CSV</strong> — Liste logements, utilisateurs, contrats</p>
+          </div>
+          <div class="upload-zone" onclick="showToast('📗','Import Excel en cours...')">
+            <div class="up-icon">📗</div>
+            <p><strong>Excel (.xlsx)</strong> — Base logements, données financières</p>
+          </div>
+          <div class="upload-zone" onclick="showToast('📄','Import PDF en cours...')">
+            <div class="up-icon">📄</div>
+            <p><strong>PDF</strong> — Contrats existants, documents admin</p>
+          </div>
+          <div class="upload-zone" onclick="showToast('🖼️','Import images en cours...')">
+            <div class="up-icon">🖼️</div>
+            <p><strong>Images</strong> — Photos des logements (JPG, PNG, WebP)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:1.2rem">
+        <div class="sh-title" style="margin-bottom:1rem">📤 Exporter des données</div>
+        <div style="display:flex;flex-direction:column;gap:.7rem">
+          <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:.8rem;padding:1rem;display:flex;align-items:center;gap:1rem">
+            <div style="font-size:1.5rem">📄</div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:.88rem;color:var(--white)">PDF — Contrats & Factures</div>
+              <div style="font-size:.75rem;color:var(--muted)">Tous vos contrats, reçus et factures</div>
+            </div>
+            <button class="btn-reserve" onclick="showToast('📄','Export PDF généré !')">Exporter</button>
+          </div>
+          <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:.8rem;padding:1rem;display:flex;align-items:center;gap:1rem">
+            <div style="font-size:1.5rem">📗</div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:.88rem;color:var(--white)">Excel — Revenus & Stats</div>
+              <div style="font-size:.75rem;color:var(--muted)">Tableau financier complet exportable</div>
+            </div>
+            <button class="btn-reserve" onclick="showToast('📗','Export Excel généré !')">Exporter</button>
+          </div>
+          <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:.8rem;padding:1rem;display:flex;align-items:center;gap:1rem">
+            <div style="font-size:1.5rem">📊</div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:.88rem;color:var(--white)">CSV — Base clients</div>
+              <div style="font-size:.75rem;color:var(--muted)">Historique réservations et utilisateurs</div>
+            </div>
+            <button class="btn-reserve" onclick="showToast('📊','Export CSV généré !')">Exporter</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sh-title" style="margin-bottom:.8rem">Statistiques données</div>
+        <div style="display:flex;flex-direction:column;gap:.7rem">
+          <div><div style="display:flex;justify-content:space-between;margin-bottom:.3rem"><span style="font-size:.8rem;color:var(--muted)">Logements en base</span><span style="font-size:.8rem;color:var(--white);font-weight:600">1 247</span></div><div class="prog-bar"><div class="prog-fill" style="width:85%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;margin-bottom:.3rem"><span style="font-size:.8rem;color:var(--muted)">Utilisateurs actifs</span><span style="font-size:.8rem;color:var(--white);font-weight:600">8 432</span></div><div class="prog-bar"><div class="prog-fill" style="width:72%;background:linear-gradient(90deg,var(--olive),var(--olive-l))"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;margin-bottom:.3rem"><span style="font-size:.8rem;color:var(--muted)">Contrats signés</span><span style="font-size:.8rem;color:var(--white);font-weight:600">3 891</span></div><div class="prog-bar"><div class="prog-fill" style="width:60%;background:linear-gradient(90deg,var(--sky),#60A5FA)"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ AI ═══ -->
+<div class="page" id="page-ai">
+  <div class="page-head">
+    <div class="page-tag">Intelligence Artificielle · Premium</div>
+    <h1 class="page-title">Fonctionnalités <em>IA</em></h1>
+    <p class="page-sub">Version premium — Recommandations, détection fraude, estimation prix</p>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="ai-card">
+      <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1rem">
+        <div style="font-size:1.8rem">🏠</div>
+        <div><div style="font-weight:700;color:var(--white)">Recommandation automatique</div><div class="ai-chip" style="margin-top:.3rem">🤖 IA Active</div></div>
+      </div>
+      <p style="font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem">L'IA analyse ton profil, budget et université pour suggérer les logements les plus compatibles.</p>
+      <button class="btn-main" onclick="showToast('🤖','Recommandations IA générées !')">Obtenir des recommandations</button>
+    </div>
+    <div class="ai-card">
+      <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1rem">
+        <div style="font-size:1.8rem">🛡️</div>
+        <div><div style="font-weight:700;color:var(--white)">Détection annonces frauduleuses</div><div class="ai-chip" style="margin-top:.3rem">🤖 IA Active</div></div>
+      </div>
+      <p style="font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem">Analyse automatique des annonces suspectes — prix anormaux, photos volées, faux profils.</p>
+      <button class="btn-main" onclick="showToast('🛡️','Scan anti-fraude lancé !')">Lancer le scan</button>
+    </div>
+    <div class="ai-card">
+      <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1rem">
+        <div style="font-size:1.8rem">💡</div>
+        <div><div style="font-weight:700;color:var(--white)">Estimation du prix du loyer</div><div class="ai-chip" style="margin-top:.3rem">🤖 IA Active</div></div>
+      </div>
+      <p style="font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem">Estime le juste prix d'un logement selon la ville, le type, la surface et les équipements.</p>
+      <div class="fg" style="margin-bottom:.7rem"><label>Adresse ou quartier</label><input placeholder="Cité Riadh, Sfax"></div>
+      <button class="btn-main" onclick="estimatePrice()">Estimer le prix →</button>
+    </div>
+    <div class="ai-card">
+      <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1rem">
+        <div style="font-size:1.8rem">🎯</div>
+        <div><div style="font-weight:700;color:var(--white)">Matching étudiant-logement</div><div class="ai-chip" style="margin-top:.3rem">🤖 IA Active</div></div>
+      </div>
+      <p style="font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem">Score de compatibilité calculé entre l'étudiant et chaque logement disponible.</p>
+      <button class="btn-main" onclick="showPage('coloc')">Voir le matching →</button>
+    </div>
+  </div>
+
+  <!-- Chatbot -->
+  <div class="section-head"><span class="sh-title">🤖 Assistant Dakkami</span><span class="ai-chip">Chatbot IA</span></div>
+  <div class="chat-box">
+    <div class="chat-head">
+      <div class="chat-av">🤖</div>
+      <div>
+        <div style="font-weight:600;font-size:.88rem;color:var(--white)">Assistant Dakkami</div>
+        <div style="font-size:.72rem;color:var(--mint);display:flex;align-items:center;gap:.3rem">● En ligne</div>
+      </div>
+    </div>
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="msg msg-bot">Bonjour ! Je suis l'assistant Dakkami. Je peux vous aider à trouver un logement, répondre à vos questions sur les réservations, ou estimer un loyer. Comment puis-je vous aider ? 😊</div>
+    </div>
+    <div class="chat-inp">
+      <input id="chatInput" placeholder="Posez votre question..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ADMIN ═══ -->
+<div class="page" id="page-admin">
+  <div class="page-head">
+    <div class="page-tag">Administration</div>
+    <h1 class="page-title">Tableau de bord <em>Admin</em></h1>
+    <p class="page-sub">Gestion globale de la plateforme Dakkami</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card s1"><div class="stat-icon">👨‍🎓</div><div class="stat-val">8 432</div><div class="stat-label">Étudiants inscrits</div><div class="stat-trend trend-up">↑ +312 ce mois</div></div>
+    <div class="stat-card s2"><div class="stat-icon">🏠</div><div class="stat-val">1 247</div><div class="stat-label">Logements actifs</div><div class="stat-trend trend-up">↑ +143</div></div>
+    <div class="stat-card s3"><div class="stat-icon">💰</div><div class="stat-val">48 K</div><div class="stat-label">Revenus plateforme (DT)</div><div class="stat-trend trend-up">↑ +18%</div></div>
+    <div class="stat-card s4"><div class="stat-icon">⚠️</div><div class="stat-val">7</div><div class="stat-label">Réclamations en cours</div><div class="stat-trend trend-dn">↓ -2</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="sh-title" style="margin-bottom:1rem">Annonces à valider</div>
+      <div class="scrollable">
+        <table class="data-table">
+          <thead><tr><th>Annonce</th><th>Propriétaire</th><th>Ville</th><th>Soumis</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>🏠 Chambre Cité El Amal</td><td>M. Tarek B.</td><td>Sousse</td><td>Aujourd'hui</td><td><span style="display:flex;gap:.4rem"><button class="btn-reserve" onclick="showToast('✅','Annonce validée !')">✓</button><button class="btn-reserve" style="background:var(--rose)" onclick="showToast('❌','Annonce refusée.')">✗</button></span></td></tr>
+            <tr><td>🏢 Studio Menzah</td><td>Mme Nadia K.</td><td>Tunis</td><td>Hier</td><td><span style="display:flex;gap:.4rem"><button class="btn-reserve" onclick="showToast('✅','Annonce validée !')">✓</button><button class="btn-reserve" style="background:var(--rose)" onclick="showToast('❌','Annonce refusée.')">✗</button></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sh-title" style="margin-bottom:1rem">Occupation par ville</div>
+      <div style="display:flex;flex-direction:column;gap:.9rem">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:.3rem"><span style="font-size:.82rem;color:var(--white)">🏙️ Tunis</span><span style="font-size:.82rem;color:var(--muted)">432 logements · 89%</span></div><div class="prog-bar"><div class="prog-fill" style="width:89%"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:.3rem"><span style="font-size:.82rem;color:var(--white)">🌊 Sfax</span><span style="font-size:.82rem;color:var(--muted)">287 logements · 74%</span></div><div class="prog-bar"><div class="prog-fill" style="width:74%"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:.3rem"><span style="font-size:.82rem;color:var(--white)">☀️ Sousse</span><span style="font-size:.82rem;color:var(--muted)">198 logements · 68%</span></div><div class="prog-bar"><div class="prog-fill" style="width:68%;background:linear-gradient(90deg,var(--olive),var(--olive-l))"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:.3rem"><span style="font-size:.82rem;color:var(--white)">🌿 Monastir</span><span style="font-size:.82rem;color:var(--muted)">124 logements · 55%</span></div><div class="prog-bar"><div class="prog-fill" style="width:55%;background:linear-gradient(90deg,var(--sky),#60A5FA)"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:1.2rem" class="card">
+    <div class="sh-title" style="margin-bottom:1rem">Gestion des utilisateurs</div>
+    <div class="scrollable">
+      <table class="data-table">
+        <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Université</th><th>Inscription</th><th>Logements</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>👨‍🎓 Youssef Ben Ali</td><td><span class="pill pill-sand">Étudiant</span></td><td>ENIT Tunis</td><td>15/03/26</td><td>—</td><td><span class="status-badge s-active">Actif</span></td><td><button class="btn-reserve" onclick="showToast('👤','Profil ouvert.')">Voir</button></td></tr>
+          <tr><td>🏠 Mme Fatma B.</td><td><span class="pill pill-terr">Propriétaire</span></td><td>—</td><td>10/01/26</td><td>3</td><td><span class="status-badge s-active">Actif</span></td><td><button class="btn-reserve" onclick="showToast('🏠','Propriétaire ouvert.')">Voir</button></td></tr>
+          <tr><td>👥 M. Sami Abassi</td><td><span class="pill pill-sky">Agence</span></td><td>—</td><td>22/02/26</td><td>12</td><td><span class="status-badge s-pending">En révision</span></td><td><button class="btn-reserve" onclick="showToast('⚠️','Profil en révision.')">Voir</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PROFILE ═══ -->
+<div class="page" id="page-profile">
+  <div class="page-head">
+    <div class="page-tag">Mon compte</div>
+    <h1 class="page-title">Mon <em>profil</em></h1>
+    <p class="page-sub">Gérez vos informations personnelles et préférences</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="profile-card" style="margin-bottom:1.2rem">
+        <div class="profile-av">👨‍🎓</div>
+        <div class="profile-name">Youssef Ben Ali</div>
+        <div class="profile-role">Étudiant · ENIT Tunis</div>
+        <div class="profile-stats">
+          <div class="ps"><div class="ps-val">12</div><div class="ps-lbl">Favoris</div></div>
+          <div class="ps"><div class="ps-val">3</div><div class="ps-lbl">Réservations</div></div>
+          <div class="ps"><div class="ps-val">4.9</div><div class="ps-lbl">Note</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sh-title" style="margin-bottom:1rem">Vérification d'identité</div>
+        <div style="display:flex;flex-direction:column;gap:.8rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:.7rem">
+            <div style="display:flex;align-items:center;gap:.7rem"><span>📧</span><span style="font-size:.85rem;color:var(--white)">Email vérifié</span></div>
+            <span class="status-badge s-active">✓ Vérifié</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:.7rem">
+            <div style="display:flex;align-items:center;gap:.7rem"><span>🎓</span><span style="font-size:.85rem;color:var(--white)">Carte étudiant</span></div>
+            <span class="status-badge s-active">✓ Vérifié</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:.7rem">
+            <div style="display:flex;align-items:center;gap:.7rem"><span>📱</span><span style="font-size:.85rem;color:var(--white)">Téléphone</span></div>
+            <button class="btn-reserve" onclick="showToast('📱','Code SMS envoyé !')">Vérifier</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sh-title" style="margin-bottom:1rem">Modifier mon profil</div>
+      <div class="fg"><label>Prénom et Nom</label><input value="Youssef Ben Ali"></div>
+      <div class="fg"><label>Email</label><input type="email" value="youssef@enit.rnu.tn"></div>
+      <div class="fg"><label>Téléphone</label><input value="+216 25 345 678"></div>
+      <div class="fg"><label>Université</label><select><option>ENIT - Tunis</option><option>Fac. Médecine Tunis</option><option>Fac. Sciences Sfax</option></select></div>
+      <div class="fg"><label>Filière & Année</label><input placeholder="Génie Civil — 3ème année" value="Génie Civil — 3ème année"></div>
+      <div class="fg"><label>Budget mensuel max (DT)</label><input type="number" value="200" max="200"></div>
+      <div class="fg"><label>Préférences logement</label>
+        <select><option>Famille d'accueil (préférence)</option><option>Studio seul</option><option>Colocation mixte</option></select></div>
+      <div style="display:flex;gap:.7rem">
+        <button class="btn-main" onclick="showToast('✅','Profil mis à jour !')">Sauvegarder</button>
+        <button class="btn-ghost" onclick="showToast('📸','Upload photo activé !')">📸 Photo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ AUTH ═══ -->
+<div class="page" id="page-auth">
+  <div class="page-head">
+    <div class="page-tag">Accès</div>
+    <h1 class="page-title">Connexion / <em>Inscription</em></h1>
+  </div>
+  <div style="max-width:480px;margin:0 auto">
+    <div class="card">
+      <div class="ftabs" style="margin-bottom:1.5rem">
+        <button class="ftab on" id="loginTab" onclick="switchAuth('login')">Se connecter</button>
+        <button class="ftab" id="registerTab" onclick="switchAuth('register')">S'inscrire</button>
+      </div>
+
+      <div id="loginForm">
+        <div style="display:flex;flex-direction:column;gap:.7rem;margin-bottom:1.2rem">
+          <button style="width:100%;padding:.8rem;border-radius:.7rem;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--white);font-family:'Outfit',sans-serif;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.7rem;transition:all .2s" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='rgba(255,255,255,.04)'" onclick="showToast('🔑','Connexion Google activée !')">
+            🔵 Continuer avec Google
+          </button>
+          <button style="width:100%;padding:.8rem;border-radius:.7rem;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--white);font-family:'Outfit',sans-serif;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.7rem;transition:all .2s" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='rgba(255,255,255,.04)'" onclick="showToast('📘','Connexion Facebook activée !')">
+            📘 Continuer avec Facebook
+          </button>
+        </div>
+        <div style="text-align:center;color:var(--muted);font-size:.8rem;margin-bottom:1.2rem;position:relative">
+          <div style="height:1px;background:var(--border);position:absolute;top:50%;left:0;right:0"></div>
+          <span style="background:var(--ink2);padding:0 .8rem;position:relative">ou par email</span>
+        </div>
+        <div class="fg"><label>Rôle</label>
+          <select><option>Étudiant</option><option>Propriétaire / Famille d'accueil</option><option>Administrateur</option></select></div>
+        <div class="fg"><label>Email</label><input type="email" placeholder="youssef@univ.tn"></div>
+        <div class="fg"><label>Mot de passe</label><input type="password" placeholder="••••••••"></div>
+        <button class="btn-main" onclick="showToast('✅','Connexion réussie !')" style="width:100%">Se connecter →</button>
+      </div>
+
+      <div id="registerForm" style="display:none">
+        <div class="fg"><label>Type de compte</label>
+          <select><option>Étudiant</option><option>Famille d'accueil</option><option>Personne âgée accueillante</option><option>Agence immobilière</option><option>Résidence universitaire</option></select></div>
+        <div class="form-grid">
+          <div class="fg"><label>Prénom</label><input placeholder="Youssef"></div>
+          <div class="fg"><label>Nom</label><input placeholder="Ben Ali"></div>
+        </div>
+        <div class="fg"><label>Email</label><input type="email" placeholder="youssef@univ.tn"></div>
+        <div class="fg"><label>Mot de passe</label><input type="password" placeholder="••••••••"></div>
+        <div class="fg"><label>Université (si étudiant)</label>
+          <select><option>ENIT - Tunis</option><option>Fac. Médecine Tunis</option><option>Fac. Sciences Sfax</option><option>ISET Sousse</option><option>Autre</option></select></div>
+        <div class="fg">
+          <label>Carte étudiant (vérification)</label>
+          <div class="upload-zone" style="padding:1rem" onclick="showToast('📎','Upload carte étudiant activé !')">
+            <div style="font-size:1.5rem">📎</div>
+            <p style="font-size:.78rem">Uploader votre carte étudiant</p>
+          </div>
+        </div>
+        <button class="btn-main" onclick="showToast('🎉','Compte créé avec succès !')" style="width:100%">Créer mon compte →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main><!-- end main -->
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon"></span>
+  <span class="toast-text" id="toastText"></span>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('bookModal')">✕</button>
+    <div class="modal-title">📅 Réserver ce logement</div>
+    <p class="modal-sub" id="bookModalSub">Envoyez votre demande au propriétaire</p>
+    <div class="fg"><label>Votre nom complet</label><input placeholder="Youssef Ben Ali"></div>
+    <div class="fg"><label>Email universitaire</label><input type="email" placeholder="youssef@univ.tn"></div>
+    <div class="form-grid">
+      <div class="fg"><label>Date d'arrivée</label><input type="date"></div>
+      <div class="fg"><label>Durée (mois)</label><input type="number" placeholder="9" min="1" max="12"></div>
+    </div>
+    <div class="fg"><label>Université & Filière</label><input placeholder="ENIT — Génie Civil 3ème année"></div>
+    <div class="fg"><label>Message</label><textarea rows="3" placeholder="Bonjour, je suis étudiant(e) à..."></textarea></div>
+    <button class="btn-main" onclick="submitBook()" style="width:100%">Envoyer la demande 🏠</button>
+  </div>
+</div>
+
+<script>
+// ────────── DATA ──────────
+const LISTINGS = [
+  {id:1,icon:'🏠',title:'Chambre famille Ben Salem',loc:'Sfax — Cité Riadh',type:'family',price:180,rating:4.9,wifi:true,meals:true,parking:false,ac:true,dist:'8 min',univ:'Fac. Sciences Sfax'},
+  {id:2,icon:'🏢',title:'Studio meublé Lafayette',loc:'Tunis — Lafayette',type:'solo',price:200,rating:4.7,wifi:true,meals:false,parking:false,ac:true,dist:'12 min',univ:'ENIT'},
+  {id:3,icon:'🏡',title:'Chez Mme Karima — 72 ans',loc:'Sousse — Khezama',type:'aged',price:160,rating:5.0,wifi:true,meals:true,parking:true,ac:false,dist:'6 min',univ:'ISET Sousse'},
+  {id:4,icon:'🏙️',title:'Appartement T2 Centre',loc:'Monastir — Centre-ville',type:'solo',price:200,rating:4.5,wifi:true,meals:false,parking:true,ac:true,dist:'15 min',univ:'Fac. Médecine Monastir'},
+  {id:5,icon:'🏘️',title:'Colocation 3 étudiantes',loc:'Tunis — Menzah 9',type:'coloc',price:150,rating:4.8,wifi:true,meals:false,parking:false,ac:false,dist:'10 min',univ:'Fac. Sciences Tunis'},
+  {id:6,icon:'🏠',title:'Chez famille Si Habib',loc:'Bizerte — Centre',type:'family',price:170,rating:4.9,wifi:false,meals:true,parking:true,ac:false,dist:'5 min',univ:'ISSAT Bizerte'},
+  {id:7,icon:'🏛️',title:'Résidence Universitaire Privée',loc:'Tunis — El Manar',type:'res',price:200,rating:4.4,wifi:true,meals:true,parking:true,ac:true,dist:'2 min',univ:'Fac. Sciences Tunis'},
+  {id:8,icon:'👴',title:'Chez M. Tahar — 68 ans',loc:'Kairouan — Médina',type:'aged',price:140,rating:4.8,wifi:false,meals:true,parking:false,ac:false,dist:'20 min',univ:'ISIK Kairouan'},
+  {id:9,icon:'🏠',title:'Maison entière — 3 ch.',loc:'Sfax — Cité Taparura',type:'solo',price:200,rating:4.6,wifi:true,meals:false,parking:true,ac:true,dist:'18 min',univ:'Fac. Sciences Sfax'},
+];
+
+const BADGE_MAP = {family:'badge-fam',aged:'badge-fam',solo:'badge-solo',coloc:'badge-coloc',res:'badge-res'};
+const LABEL_MAP = {family:'👨‍👩‍👧 Famille',aged:'👴 Personne âgée',solo:'🔑 Solo',coloc:'👥 Coloc',res:'🏛️ Résidence'};
+const AMENITIES = ['📶 Wi-Fi','❄️ Climatisation','🔥 Chauffage','🍳 Cuisine équipée','🫧 Machine à laver','🅿️ Parking','🛗 Ascenseur','🌿 Jardin','🖥️ Bureau étude','📚 Bibliothèque','🚌 Transport proche','🔒 Sécurité'];
+const SERVICES  = ['☕ Petit déjeuner','🍽️ Repas','🌍 Aide étrangers','📋 Accomp. admin','🛡️ Surveillance','🧹 Ménage','🚗 Transport','📖 Aide aux devoirs'];
+const NEARBY_LIST = [
+  {icon:'🏠',name:'Chambre Khezama',dist:'1.2 km',price:'160 DT'},
+  {icon:'🏢',name:'Studio El Amal',dist:'0.8 km',price:'200 DT'},
+  {icon:'🏡',name:'Chez famille Triki',dist:'2.1 km',price:'175 DT'},
+];
+const COLOC_MATCHES = [
+  {name:'Amira Bouzid',univ:'ENIT',age:20,pct:96,icon:'👩'},
+  {name:'Rania Chebbi',univ:'ENIT',age:21,pct:89,icon:'👩'},
+  {name:'Ines Mansour',univ:'ENIT',age:20,pct:83,icon:'👩'},
+  {name:'Sarra Karoui',univ:'ENIT',age:22,pct:78,icon:'👩'},
+];
+const CHAT_REPLIES = [
+  "Je peux vous aider à trouver un logement adapté à votre budget ! Quelle est votre université ?",
+  "Le processus de réservation est en 5 étapes : Demande → Validation → Acompte → Contrat → Emménagement.",
+  "Le loyer maximum affiché sur Dakkami est de 200 DT/mois pour garantir des prix abordables pour les étudiants.",
+  "Pour une famille d'accueil, les prix varient entre 140 et 180 DT/mois selon la ville et les services inclus.",
+  "Vous pouvez payer via Carte bancaire, E-Dinar, Flouci, D17 ou virement bancaire.",
+  "Notre algorithme IA peut analyser votre profil et vous proposer les logements les plus compatibles !",
+  "Pour publier un logement, cliquez sur 'Publier logement' dans le menu latéral. C'est gratuit !",
+];
+let chatIdx = 0;
+let currentFilter = 'all';
+
+// ────────── RENDER ──────────
+function renderCard(l){
+  return `<div class="listing-card">
+    <div class="lc-img">
+      ${l.icon}
+      <div class="lc-badges"><span class="badge ${BADGE_MAP[l.type]||'badge-solo'}">${LABEL_MAP[l.type]||l.type}</span>${l.price<=180?'<span class="badge badge-new">🔥 Top Prix</span>':''}</div>
+      <div class="lc-fav" onclick="toggleFav(this)">🤍</div>
+    </div>
+    <div class="lc-body">
+      <div class="lc-price">${l.price} DT <span>/ mois</span></div>
+      <div class="lc-title">${l.title}</div>
+      <div class="lc-loc">📍 ${l.loc}</div>
+      <div class="lc-feats">
+        ${l.wifi?'<span class="feat-tag">📶 Wi-Fi</span>':''}
+        ${l.meals?'<span class="feat-tag">🍽️ Repas</span>':''}
+        ${l.parking?'<span class="feat-tag">🅿️ Parking</span>':''}
+        ${l.ac?'<span class="feat-tag">❄️ Clim</span>':''}
+        <span class="feat-tag">🎓 ${l.dist}</span>
+      </div>
+      <div class="lc-foot">
+        <div class="rating">⭐ ${l.rating} <span style="color:var(--muted);font-weight:400">· ${l.univ}</span></div>
+        <button class="btn-reserve" onclick="openBookModal('${l.title} — ${l.loc}')">Réserver</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderSearchResults(){
+  const g = document.getElementById('searchGrid');
+  const data = currentFilter==='all' ? LISTINGS : LISTINGS.filter(l=>l.type===currentFilter);
+  g.innerHTML = data.map(renderCard).join('');
+}
+
+function renderDashListings(){
+  const g = document.getElementById('dashListings');
+  g.innerHTML = LISTINGS.slice(0,3).map(renderCard).join('');
+}
+
+function renderNearby(){
+  const el = document.getElementById('nearbyList');
+  if(!el) return;
+  el.innerHTML = NEARBY_LIST.map(n=>`
+    <div style="display:flex;align-items:center;gap:.8rem;padding:.8rem;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:.7rem;cursor:pointer" onclick="showPage('search')">
+      <div style="font-size:1.5rem">${n.icon}</div>
+      <div style="flex:1"><div style="font-size:.85rem;font-weight:600;color:var(--white)">${n.name}</div><div style="font-size:.75rem;color:var(--muted)">${n.dist} de vous</div></div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:700;color:var(--sand)">${n.price}</div>
+    </div>`).join('');
+}
+
+function renderAmenities(){
+  const g = document.getElementById('amenitiesGrid');
+  if(!g) return;
+  g.innerHTML = AMENITIES.map(a=>`
+    <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;padding:.5rem .7rem;border:1px solid var(--border);border-radius:.6rem;transition:all .2s" onmouseover="this.style.borderColor='var(--sand)'" onmouseout="this.style.borderColor='var(--border)'">
+      <input type="checkbox" style="accent-color:var(--sand)"> <span style="font-size:.82rem;color:var(--muted)">${a}</span>
+    </label>`).join('');
+}
+
+function renderServices(){
+  const g = document.getElementById('servicesGrid');
+  if(!g) return;
+  g.innerHTML = SERVICES.map(s=>`
+    <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;padding:.5rem .7rem;border:1px solid var(--border);border-radius:.6rem;transition:all .2s" onmouseover="this.style.borderColor='var(--terr)'" onmouseout="this.style.borderColor='var(--border)'">
+      <input type="checkbox" style="accent-color:var(--terr)"> <span style="font-size:.82rem;color:var(--muted)">${s}</span>
+    </label>`).join('');
+}
+
+// ────────── NAV ──────────
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const p = document.getElementById('page-'+id);
+  if(p){p.classList.add('active');}
+  document.querySelectorAll('.nav-item').forEach(n=>{ if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active'); });
+  if(id==='search') renderSearchResults();
+  if(id==='map') renderNearby();
+  if(id==='publish'){renderAmenities();}
+  if(id==='family'){renderServices();}
+  window.scrollTo(0,0);
+  if(window.innerWidth<900) document.getElementById('sidebar').classList.remove('open');
+}
+
+function switchRole(role, el){
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const names={student:{name:'Youssef Ben Ali',role:'Étudiant',icon:'👨‍🎓'},owner:{name:'Mme Fatma B.',role:'Propriétaire',icon:'🏠'},admin:{name:'Administrateur',role:'Admin Dakkami',icon:'⚙️'}};
+  const u=names[role];
+  document.getElementById('sidebarUserName').textContent=u.name;
+  document.getElementById('sidebarUserRole').textContent=u.role;
+  document.querySelector('.user-av').textContent=u.icon;
+  showToast('👤','Vue '+(role==='student'?'Étudiant':role==='owner'?'Propriétaire':'Administrateur')+' activée !');
+}
+
+function ftabClick(el,filter){
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  currentFilter=filter;
+  renderSearchResults();
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ────────── MODALS ──────────
+function openBookModal(subtitle){
+  document.getElementById('bookModalSub').textContent=subtitle||'Logement sélectionné';
+  document.getElementById('bookModal').classList.add('open');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function submitBook(){ closeModal('bookModal'); showToast('✅','Demande envoyée ! Le propriétaire vous contactera sous 24h.'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m) m.classList.remove('open')}));
+
+// ────────── ACTIONS ──────────
+function toggleFav(el){ el.textContent=el.textContent==='🤍'?'❤️':'🤍'; }
+function selPay(el){ document.querySelectorAll('.pay-card').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); }
+function processPayment(){ showToast('💳','Paiement sécurisé de 200 DT effectué !'); }
+function downloadReceipt(){ showToast('📄','Facture PDF téléchargée !'); }
+function generateContract(){ showToast('📄','Contrat généré avec succès !'); }
+function signContract(who){ showToast('✍️','Signature '+(who==='owner'?'du propriétaire':'de l\'étudiant')+' enregistrée !'); }
+function publishListing(){ showToast('🚀','Annonce publiée — en attente de validation admin !'); }
+function estimatePrice(){ showToast('💡','Estimation IA : 165–185 DT/mois pour ce secteur.'); }
+function switchAuth(mode){
+  document.getElementById('loginForm').style.display=mode==='login'?'block':'none';
+  document.getElementById('registerForm').style.display=mode==='register'?'block':'none';
+  document.querySelectorAll('#page-auth .ftab').forEach(t=>t.classList.remove('on'));
+  document.getElementById(mode==='login'?'loginTab':'registerTab').classList.add('on');
+}
+
+// ────────── COLOC MATCHING ──────────
+function runMatching(){
+  const res=document.getElementById('matchResults');
+  const cnt=document.getElementById('matchCount');
+  res.innerHTML='<div style="text-align:center;padding:1rem;color:var(--sand);font-size:.88rem">🤖 Analyse en cours...</div>';
+  setTimeout(()=>{
+    res.innerHTML=COLOC_MATCHES.map(m=>`
+      <div class="match-card" onclick="this.classList.toggle('sel')">
+        <div class="match-av" style="background:linear-gradient(135deg,var(--terr),var(--sand))">${m.icon}</div>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:.9rem;color:var(--white)">${m.name}</div>
+          <div style="font-size:.75rem;color:var(--muted)">${m.univ} · ${m.age} ans</div>
+          <div style="margin-top:.4rem">
+            <div class="prog-bar" style="height:4px"><div class="prog-fill" style="width:${m.pct}%"></div></div>
+          </div>
+        </div>
+        <div class="match-pct">${m.pct}%</div>
+      </div>`).join('');
+    cnt.textContent=COLOC_MATCHES.length+' matchs';
+    showToast('🤖','Matching IA terminé — '+COLOC_MATCHES.length+' compatibilités trouvées !');
+  },1800);
+}
+
+// ────────── CHATBOT ──────────
+function sendChat(){
+  const inp=document.getElementById('chatInput');
+  const msgs=document.getElementById('chatMsgs');
+  const text=inp.value.trim();
+  if(!text) return;
+  msgs.innerHTML+=`<div class="msg msg-user">${text}</div>`;
+  inp.value='';
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    const reply=CHAT_REPLIES[chatIdx%CHAT_REPLIES.length];
+    chatIdx++;
+    msgs.innerHTML+=`<div class="msg msg-bot">${reply}</div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+  },900);
+}
+
+// ────────── TOAST ──────────
+function showToast(icon,text){
+  const t=document.getElementById('toast');
+  document.getElementById('toastIcon').textContent=icon;
+  document.getElementById('toastText').textContent=text;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ────────── CURSOR ──────────
+const dot=document.getElementById('cursorDot');
+const ring=document.getElementById('cursorRing');
+let rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  dot.style.left=e.clientX+'px'; dot.style.top=e.clientY+'px';
+  rx+=(e.clientX-rx)*.12; ry+=(e.clientY-ry)*.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+});
+function animRing(){rx+=(parseFloat(dot.style.left||0)-rx)*.12;ry+=(parseFloat(dot.style.top||0)-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);}
+animRing();
+document.querySelectorAll('button,a,.nav-item,.listing-card,.pay-card,.match-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.style.transform='translate(-50%,-50%) scale(1.6)');
+  el.addEventListener('mouseleave',()=>ring.style.transform='translate(-50%,-50%) scale(1)');
+});
+
+// ────────── INIT ──────────
+renderDashListings();
+</script>
+</body>
+</html>
